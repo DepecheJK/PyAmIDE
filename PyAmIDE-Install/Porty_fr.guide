@@ -1,0 +1,79 @@
+@database "PyAmIDE.guide"
+@$VER: PyAmIDE.guide 1.0
+@node MAIN "MicroPython et les ports de l'Amiga - premiers pas"
+@{b}MicroPython et les ports de l'Amiga - premiers pas@{ub}
+
+
+Un petit guide : de la LED du boîtier qui clignote à la
+lecture d'un joystick. Les exemples s'ouvrent dans
+Programme -> Explorateur d'exemples. Ils marchent avec les
+deux portages, MicroPython 1.28 et 1.29, sur
+A500 et A1200.
+
+  @{" Avant de commencer " link N0}
+  @{" Étape 1 : la LED POWER (rien à brancher) " link N1}
+  @{" Étape 2 : le joystick (lecture seule) " link N2}
+  @{" Quand quelque chose ne marche pas " link N3}
+@endnode
+@node N0 "Avant de commencer"
+@{b}Avant de commencer@{ub}
+
+
+- Les deux étapes sont sans risque : ni soudure ni câbles
+  maison.
+- Branchez et débranchez les câbles seulement Amiga et
+  alimentation éteints. Cela vaut pour le joystick.
+- Le programme lit et écrit les registres matériels avec
+  peek_b et poke_b (module amiga en 1.29, uctypes
+  en 1.28). Une mauvaise adresse dans poke_b peut bloquer
+l'Amiga, enregistrez donc d'abord.
+
+@endnode
+@node N1 "Étape 1 : la LED POWER (rien à brancher)"
+@{b}Étape 1 : la LED POWER (rien à brancher)@{ub}
+
+
+Fichier ports_led.py. Appuyez sur F5 : la LED du boîtier
+baisse et remonte 10 fois.
+
+- L'adresse 0xBFE001 est le port A du circuit CIA-A. Le bit
+  1 commande la LED : 0 = forte, 1 = faible.
+- Lisez toujours l'octet entier, changez seulement votre bit
+  et réécrivez. Les autres servent au système.
+- Le même bit commande le filtre audio, le son peut donc
+  changer un instant.
+
+Essayez : changez la durée de time.sleep ou envoyez SOS en
+morse.
+
+@endnode
+@node N2 "Étape 2 : le joystick (lecture seule)"
+@{b}Étape 2 : le joystick (lecture seule)@{ub}
+
+
+Fichier ports_joystick.py. Branchez un joystick au port 2
+(Amiga éteint), lancez et bougez le manche.
+
+@{b}Ce qu'on lit  Adresse   Comment@{ub}
+droite        0xDFF00C  bit 1
+gauche        0xDFF00C  bit 9
+bas           0xDFF00C  bit 0 XOR bit 1
+haut          0xDFF00C  bit 8 XOR bit 9
+Feu           0xBFE001  bit 7, 0 = appuyé
+
+Essayez : comptez les appuis sur Feu, ou déplacez un
+caractère dans une fenêtre.
+
+@endnode
+@node N3 "Quand quelque chose ne marche pas"
+@{b}Quand quelque chose ne marche pas@{ub}
+
+
+@{b}Symptôme            À vérifier@{ub}
+la LED ne clignote  sur certains Amiga et émulateurs la
+pas                 baisse se voit à peine
+le joystick         est-il au port 2, et non au port
+n'affiche rien      souris
+
+
+@endnode

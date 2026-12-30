@@ -1,0 +1,33 @@
+.key DEST,LANG
+.def DEST "SYS:PyAmIDE"
+.def LANG "?"
+; PyAmIDE installer. Double click the icon or in a Shell: Execute Install [drawer] [en|pl|de|fr|es]
+FailAt 21
+If NOT EXISTS locale
+  CD PyAmIDE:
+EndIf
+If NOT EXISTS locale
+  Echo "Run this from the PyAmIDE floppy or the PyAmIDE-Install drawer."
+  Quit 20
+EndIf
+Set pylang "<LANG>"
+If "<LANG>" EQ "?"
+  Set pylang pl
+  If EXISTS C:RequestChoice
+    RequestChoice >ENV:pyamchoice "PyAmIDE" "Jezyk / Sprache / Langue / Idioma / Language" "Polski" "Deutsch" "Français" "Español" "English"
+    If $pyamchoice EQ 2
+      Set pylang de
+    EndIf
+    If $pyamchoice EQ 3
+      Set pylang fr
+    EndIf
+    If $pyamchoice EQ 4
+      Set pylang es
+    EndIf
+    If $pyamchoice EQ 0
+      Set pylang en
+    EndIf
+    Delete ENV:pyamchoice QUIET
+  EndIf
+EndIf
+Execute locale/Install_$pylang "<DEST>"

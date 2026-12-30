@@ -1,0 +1,77 @@
+@database "PyAmIDE.guide"
+@$VER: PyAmIDE.guide 1.0
+@node MAIN "MicroPython y los puertos del Amiga - primeros pasos"
+@{b}MicroPython y los puertos del Amiga - primeros pasos@{ub}
+
+
+Una guía corta: desde hacer parpadear el LED de la carcasa
+hasta leer un joystick. Los ejemplos se abren
+en Programa -> Explorador de ejemplos. Funcionan en las dos
+versiones, MicroPython 1.28 y 1.29, en A500 y
+A1200.
+
+  @{" Antes de empezar " link N0}
+  @{" Paso 1: el LED POWER (no se conecta nada) " link N1}
+  @{" Paso 2: el joystick (solo lectura) " link N2}
+  @{" Cuando algo no funciona " link N3}
+@endnode
+@node N0 "Antes de empezar"
+@{b}Antes de empezar@{ub}
+
+
+- Los dos pasos son seguros: sin soldar ni cables caseros.
+- Conecta y desconecta cables solo con el Amiga y su fuente
+  apagados. También el joystick.
+- El programa lee y escribe registros del hardware con
+  peek_b y poke_b (módulo amiga en 1.29, uctypes en
+  1.28). Una dirección errónea en poke_b puede colgar el
+Amiga, así que guarda antes.
+
+@endnode
+@node N1 "Paso 1: el LED POWER (no se conecta nada)"
+@{b}Paso 1: el LED POWER (no se conecta nada)@{ub}
+
+
+Archivo ports_led.py. Pulsa F5: el LED de la carcasa se
+atenúa y se aviva 10 veces.
+
+- La dirección 0xBFE001 es el puerto A del chip CIA-A. El
+  bit 1 gobierna el LED: 0 = fuerte, 1 = tenue.
+- Lee siempre el byte entero, cambia solo tu bit y vuelve a
+  escribirlo. Los demás bits son del sistema.
+- El mismo bit activa el filtro de audio, así que el sonido
+  puede cambiar un momento.
+
+Prueba: cambia el tiempo de time.sleep o envía SOS en morse.
+
+@endnode
+@node N2 "Paso 2: el joystick (solo lectura)"
+@{b}Paso 2: el joystick (solo lectura)@{ub}
+
+
+Archivo ports_joystick.py. Conecta un joystick al puerto 2
+(con el Amiga apagado), ejecuta y muévelo.
+
+@{b}Qué leemos  Dirección  Cómo@{ub}
+derecha     0xDFF00C   bit 1
+izquierda   0xDFF00C   bit 9
+abajo       0xDFF00C   bit 0 XOR bit 1
+arriba      0xDFF00C   bit 8 XOR bit 9
+Disparo     0xBFE001   bit 7, 0 = pulsado
+
+Prueba: cuenta las pulsaciones de Disparo o mueve un
+carácter por una ventana.
+
+@endnode
+@node N3 "Cuando algo no funciona"
+@{b}Cuando algo no funciona@{ub}
+
+
+@{b}Síntoma             Comprueba@{ub}
+el LED no parpadea  en algunos Amigas y emuladores la
+                    atenuación apenas se ve
+el joystick no      que esté en el puerto 2, no en el del
+muestra nada        ratón
+
+
+@endnode

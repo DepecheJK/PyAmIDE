@@ -1,0 +1,591 @@
+@database "PyAmIDE.guide"
+@$VER: PyAmIDE.guide 1.0
+@node MAIN "PyAmIDE 1.0.0 - instrukcja uzytkownika"
+@{b}PyAmIDE 1.0.0 - instrukcja uzytkownika@{ub}
+
+
+Ta instrukcja jest tez w formacie AmigaGuide: PyAmIDE.guide.
+Program otwiera ja w jezyku wybranym
+w ustawieniach (polski, angielski, niemiecki, francuski,
+hiszpanski).
+
+PyAmIDE to edytor i srodowisko do pisania programów w
+MicroPythonie na Amidze.
+
+  @{" 1. Czego potrzebujesz " link N0}
+  @{" 2. Instalacja " link N1}
+  @{" 3. Pierwszy program " link N2}
+  @{" 4. Edytor " link N3}
+  @{" 5. Menu " link N4}
+  @{" 6. Przyklady " link N5}
+  @{" 7. Co jest z MicroPythona, a co z PyAmIDE " link N6}
+  @{" 8. Biblioteki " link N7}
+  @{" 9. Czat AI " link N8}
+  @{" 10. Terminal REPL i wynik programu " link N9}
+  @{" 11. Gdy cos nie dziala " link N10}
+  @{" 12. Narzedzia i projekty " link N11}
+  @{" 13. Licencja " link N12}
+@endnode
+@node N0 "1. Czego potrzebujesz"
+@{b}1. Czego potrzebujesz@{ub}
+
+
+- Amiga z procesorem 68020 lub nowszym (np. A1200), AmigaOS
+  3.0 lub nowszy
+- do internetu (pakiety, czat AI): stos TCP/IP z
+  bsdsocket.library
+- do czatu AI przez HTTPS: AmiSSL 6.2 lub nowszy, szybszy
+  procesor i co najmniej 8 MB pamieci Fast
+
+@endnode
+@node N1 "2. Instalacja"
+@{b}2. Instalacja@{ub}
+
+
+1. Otwórz szuflade PyAmIDE-Install.
+2. Uruchom Install (dwuklik albo Execute Install w Shellu).
+3. Instalator o nic nie pyta. Domyslnie program trafia do
+   SYS:PyAmIDE; inny katalog: Execute Install Work:PyAmIDE.
+
+### MicroPython i AmiSSL
+
+W paczce PyAmIDE nie ma MicroPythona ani AmiSSL. Gdy ich
+brakuje, a Amiga ma dzialajacy TCP/IP, instalator
+sam pobiera je z internetu (do 6 MB):
+
+- MicroPython 1.28 z Aminetu,
+- AmiSSL 6 z Aminetu; potem otwiera sie instalator AmiSSL
+  (potrzebny C:Installer z plyt AmigaOS),
+- MicroPython 1.29 z GitHuba (dopiero gdy dziala AmiSSL i
+  przypisanie AmiSSL:).
+
+Bez sieci pobierz pliki sam i przed uruchomieniem Install
+wlóz je do PyAmIDE-Install/src:
+
+@{b}Port           Skad pobrac    Który plik     Jako@{ub}
+1.28           Aminet, micro  micropython/m  src/micropyth
+(domyslny),    python.lha     icropython     on128
+Fabrice
+Labatut
+1.29, Simon    GitHub,        micropython.s  src/micropyth
+Dick           archiwum .lha  tandard z      on129
+                              archiwum
+
+1.28: https://aminet.net/package/dev/lang/micropython
+
+MicroPython for AmigaOS (m68k), by Fabrice Labatut: a port
+of MicroPython 1.28 for AmigaOS 3.0 or higher and a 68020 or
+better. It includes networking, HTTPS through AmiSSL, ARexx
+and native AmigaOS requesters. MIT licence.
+
+Aminet: dev/lang/micropython.lha
+
+Source: https://github.com/OoZe1911/micropython-amiga-port
+
+W nowym wydaniu port 1.28 ma liczby zmiennoprzecinkowe
+podwójnej precyzji, dzialajace time.ticks_ms() i ticks_us()
+oraz sprawdza certyfikaty TLS. Do HTTPS wymaga AmiSSL 6.2
+lub nowszego (AmiSSL 5 juz nie dziala), a zegar Amigi musi
+byc ustawiony poprawnie, inaczej wazne certyfikaty sa
+odrzucane.
+
+1.29: https://github.com/sidick/micropython/releases/tag/v1.
+29.0-amiga
+
+AmiSSL 6 (tylko do HTTPS; port 1.28 wymaga 6.2 lub
+nowszego):
+https://aminet.net/package/util/libs/AmiSSL-v6-OS3
+
+Po instalacji te same pliki mozna skopiowac wprost do
+SYS:PyAmIDE/lib. Do okien, grafiki i asyncio
+potrzebny jest 1.29.
+
+Nie masz stosu TCP/IP? Darmowy AmiTCP 3.0b2 pobierzesz z
+Aminetu:
+https://aminet.net/package/comm/net/AmiTCP-bin-30b2
+Rozpakuj go, otwórz szuflade i uruchom Install_AmiTCP.
+Potrzebny jest sterownik SANA-II karty sieciowej
+(lub modem) oraz adresy Twojej sieci.
+
+### Miejsce na dysku
+
+@{b}Co                  Ile@{ub}
+PyAmIDE z obydwoma  ok. 2 MB
+portami
+MicroPythona
+AmiSSL 6 (w         ok. 6 MB
+SYS:AmiSSL)
+wolne miejsce na    ok. 30 MB
+czas instalacji z
+pobieraniem
+
+### Jezyk instalatora
+
+Na poczatku instalator pyta o jezyk (polski, angielski,
+niemiecki, francuski, hiszpanski); w tym jezyku
+wyswietla komunikaty i ustawia go w PyAmIDE, jesli nie ma
+jeszcze pliku ustawien. W Shellu:
+Execute Install SYS:PyAmIDE pl (en, de, fr, es) pomija
+pytanie.
+
+### Dyskietka instalacyjna
+
+PyAmIDE-floppy.adf to dyskietka 880 KB z instalatorem na
+dysk twardy. Nie ma na niej MicroPythona, AmiSSL ani
+plików AmigaOS. Uruchom Workbench, wlóz dyskietke i kliknij
+Install (albo Execute PyAmIDE:Install).
+Brakujace skladniki instalator pobiera z sieci, a bez sieci
+pisze, co sciagnac i gdzie skopiowac
+(do SYS:PyAmIDE/lib).
+
+@endnode
+@node N2 "3. Pierwszy program"
+@{b}3. Pierwszy program@{ub}
+
+
+PyAmIDE otwiera sie w oknie na Workbenchu. Wlasny ekran
+wybierzesz w Plik -> Ustawienia
+("Automatycznie" oznacza okno na Workbenchu).
+
+Przy starcie pojawia sie ekran powitalny bez ramki, z wersja
+i autorem. Znika sam po okolo sekundzie, po kliknieciu
+lub po nacisnieciu klawisza. Te sama grafike pokazuje Pomoc
+-> O programie. Instrukcje otwiera Pomoc -> Instrukcja
+(program MultiView).
+
+1. Uruchom PyAmIDE.
+2. Wpisz print("Czesc").
+3. Nacisnij F5. Program poprosi o nazwe pliku, a wynik
+   pokaze w panelu na dole okna.
+   Panel pojawia sie tylko wtedy, gdy program cos wypisze
+(tekst lub blad). Dlugie linie przewiniesz
+   suwakiem pod tekstem (strzalki < >, przeciaganie mysza)
+albo Shift+<-/->. Po zakonczeniu
+   Enter otwiera REPL, a F10 zamyka panel.
+
+### Gola A1200 (2 MB Chip, bez Fast RAM)
+
+Programy tekstowe, REPL i debugger dzialaja w IDE jak
+zwykle.
+
+Program z oknem lub wlasnym ekranem (taki, który uzywa
+amigaui, OpenWindow albo OpenScreen)
+nie miesci sie w pamieci obok IDE. Dlatego po F5:
+
+1. PyAmIDE pyta o zapis niezapisanych kart i zamyka sie,
+2. po chwili rusza program,
+3. po zamknieciu programu PyAmIDE wraca z tym samym plikiem
+   (pozostale karty trzeba otworzyc ponownie).
+
+Komunikaty i bledy programu pojawiaja sie w osobnym oknie
+"PyAmIDE output". Debugger nie obsluzy
+programu z oknem na takiej konfiguracji. Wiekszy program
+potrzebuje chwili na zaladowanie (Amber ok. pól minuty).
+
+Czat AI przez https:// wymaga co najmniej 6 MB Fast RAM (w
+praktyce 8 MB). Bez tego menu AI jest
+wyszarzone. Model pod adresem http:// (np. we wlasnej sieci)
+menu nie wylacza; na 2 MB nie byl sprawdzany.
+
+@endnode
+@node N3 "4. Edytor"
+@{b}4. Edytor@{ub}
+
+
+- Podpowiedzi: zacznij pisac i nacisnij Tab.
+- Snippety: wpisz skrót i nacisnij Tab.
+
+@{b}Skrót       Co wstawia@{ub}
+cls         klasa
+def         funkcja
+main        program glówny
+for, while  petle
+try, with   obsluga bledów, odczyt pliku
+init        konstruktor
+req         okienko z komunikatem
+lib         wywolanie biblioteki Amigi
+win         okno z kontrolkami: pola tekstu i liczby,
+            lista, suwaki, przelaczniki, paleta,
+            przyciski, zoom, rozmiar (1.29)
+
+- Dymek: zatrzymaj mysz nad poleceniem Pythona (czas
+  ustawisz w Ustawienia -> Dymek po, domyslnie 2 s) (np.
+  print, os.listdir). Zobaczysz skladnie
+  i opis (po polsku lub angielsku). Klikniecie w dymek
+otwiera w MultiView strone z przykladem.
+- Eksplorator symboli: Widok -> Eksplorator symboli. Lista
+  obejmuje biezacy plik i pozostale *.py
+  z jego katalogu (bez podkatalogów). Zaznacz pozycje i
+wybierz Idz do.
+- Po kropce: po self., obiekcie wlasnej klasy, wlasnym
+  module z tego samego katalogu i nazwie klasy
+  podpowiadane sa ich skladniki (bez dziedziczenia).
+- Okienka: Esc zamyka okienko z pytaniem, ustawienia, okno
+  zamiany i okna z lista.
+- Rozmiar pliku: limit zalezy od pamieci Fast Amigi (bez
+  Fast 64 KB); za duzy plik nie jest wczytywany.
+- Zaznaczanie: Shift + strzalki, przeciaganie mysza, dwuklik
+  na slowie.
+- Schowek i cofanie: Ctrl-X, Ctrl-C, Ctrl-V, Ctrl-Z, Ctrl-Y.
+
+- Zamiana: Ctrl-R, wpisz czego szukac i na co zamienic,
+  wybierz Znajdz, Zamien lub Wszystkie.
+- Litery: Edycja -> Tekst zmienia na male lub wielkie albo
+  odwraca zaznaczenie (bez zaznaczenia: slowo pod kursorem).
+- Docstring: ustaw kursor w funkcji lub klasie i wybierz
+  Edycja -> Docstring. Napis "Opis." jest zaznaczony,
+  wiec pisanie od razu go zastepuje. Docstring skryptu
+trafia na poczatek pliku.
+- Pasek narzedzi: od góry: nowy, otwórz, zapisz, cofnij,
+  ponów, wytnij, kopiuj, wklej, szukaj, zamien, uruchom,
+  terminal.
+- Dolna belka: wiersz (W), kolumna (K), liczba linii i
+  znaków.
+
+### Karty i pliki
+Otwarte pliki widac na belce tytulu. Klikniecie w nazwe (lub
+Ctrl-T) przelacza karte, × (lub Ctrl-W)
+ja zamyka, * oznacza niezapisane zmiany. Plik -> Ostatnie
+pliki pokazuje 8 ostatnio uzywanych.
+Niezapisane karty sa co ok. 30 s kopiowane do katalogu
+programu; po zawieszeniu Amigi IDE zapyta, czy je odzyskac.
+Plik -> Zapisz jako podpowiada nazwe biezacego pliku; przed
+nadpisaniem innego, istniejacego pliku IDE pyta o zgode.
+
+### Poruszanie sie po kodzie
+- Shift+F4 skacze do definicji slowa pod kursorem, Shift+F3
+  pokazuje jego uzycia.
+- Edycja -> Nawigacja i projekt: szukanie i zamiana we
+  wszystkich kartach i plikach *.py z katalogu.
+  Zmienione pliki otwieraja sie w kartach i trzeba je
+zapisac.
+- Ctrl-B stawia zakladke (#), Ctrl-U skacze do nastepnej.
+- Shift+F6 zwija lub rozwija blok (+); to samo robi klik tuz
+  za numerem linii.
+- Ctrl-/ komentuje lub odkomentowuje linie albo zaznaczone
+  linie.
+- Nawias przy kursorze i jego para sa podswietlone.
+
+### Bledy i debugger
+Po bledzie IDE skacze do wlasciwej linii i pokazuje
+komunikat na dolnej belce.
+Program -> Sprawdz skladnie sprawdza plik bez uruchamiania.
+
+Pulapke ustawisz Ctrl-P albo klikajac numer linii, a
+Shift+F5 uruchamia debugger. Bez pulapek
+zatrzymuje sie na pierwszej linii. Polecenia w panelu
+wyniku:
+
+@{b}Wpisz        Dzialanie@{ub}
+Enter        jedna instrukcja, takze w glab funkcji
+n            nastepna linia bez wchodzenia w funkcje
+r            do powrotu z funkcji
+c            dalej do nastepnej pulapki
+v            zmienne lokalne i globalne
+p wyrazenie  oblicz i pokaz
+b 12         wlacz lub wylacz pulapke w linii 12
+l            kod wokól biezacej linii
+q            zakoncz
+
+Pelna liste klawiszy zawiera README.md oraz pomoc w
+programie (F1).
+
+@endnode
+@node N4 "5. Menu"
+@{b}5. Menu@{ub}
+
+
+@{b}Menu      Zawartosc@{ub}
+Plik      nowy, otwórz, ostatnie pliki, zapisz, zapisz
+          jako, karty, ustawienia, koniec
+Edycja    cofnij, ponów, zaznaczanie, schowek, szukaj,
+          zamien, komentowanie, idz do linii, Nawigacja i
+          projekt, Tekst, Docstring
+Widok     pasek narzedzi, terminal REPL, terminal w
+          osobnym oknie, eksplorator symboli, zakladki i
+          zwijanie
+Snippety  gotowe fragmenty kodu
+Program   uruchom, sprawdz skladnie, debuguj, Narzedzia
+          (rozdzial 12), pulapka, wybór MicroPythona 1.29
+          lub 1.28, eksplorator przykladów
+Pakiety   lista bibliotek, instalacja po nazwie lub z
+          pliku, usuwanie
+AI        czat, wstawianie kodu, nowa rozmowa
+Pomoc     instrukcja, klawisze, o programie
+
+@endnode
+@node N5 "6. Przyklady"
+@{b}6. Przyklady@{ub}
+
+
+Menu Program -> Eksplorator przykladow. Po kliknieciu
+pozycji widac opis,
+wymagania i nazwe pliku. Otworz laduje kod do edytora,
+Uruchom od razu go startuje.
+Jesli przyklad wymaga portu 1.29, Uruchom sam na niego
+przelacza; wrócisz do 1.28 w menu Program.
+
+@{b}Plik                Co robi             Wymaga@{ub}
+editor.py           edytor tekstu z     1.29
+                    szukaniem i
+                    zawijaniem
+paint.py            malowanie, zapis    1.29
+                    IFF
+modplayer.py        odtwarzacz MOD      1.29, Paula,
+                                        pamiec Chip
+iiot_dashboard.py   wykresy z danych    1.29, TCP/IP i
+                    MQTT (ma tryb       broker dla danych
+                    demo)               na zywo
+calculator.py       kalkulator          1.29
+clock.py            zegar               1.29
+timer.py            stoper i minutnik   1.29
+iffview.py          przegladarka        1.29
+                    obrazków IFF
+filemanager.py      menedzer plików     1.29
+chart.py            wykres z CSV        1.29
+hexview.py          podglad             1.29
+                    szesnastkowy
+mqtt_client.py      klient MQTT         TCP/IP, broker
+nettool.py          DNS, skaner         TCP/IP
+                    portów, TCP
+passwords.py        manager hasel       1.28 lub 1.29
+                    (przyklad, bez
+                    audytu)
+todo.py,            zadania, adresy,    1.28 lub 1.29
+contacts.py,        budzet
+budget.py
+find_in_files.py,   praca z plikami     1.28 lub 1.29
+duplicates.py,
+backup.py
+webserver.py        serwer WWW          TCP/IP
+download.py         pobieranie po       TCP/IP, AmiSSL dla
+                    http/https          https
+chat.py             czat w sieci        TCP/IP, drugi
+                    lokalnej            komputer
+ntp_clock.py        czas z internetu    TCP/IP
+sysinfo.py          informacje o        1.28 lub 1.29
+                    komputerze
+unitconv.py         przelicznik         1.28 lub 1.29
+                    jednostek
+csvview.py,         przegladarki tabel  1.29
+jsonview.py,        CSV, plików JSON i
+logview.py          logów
+diskusage.py        co zajmuje miejsce  1.29
+                    na dysku
+renamer.py          zmiana nazw wielu   1.28 lub 1.29
+                    plików naraz
+calendar_view.py,   kalendarz, waz,     1.29
+snake.py, mines.py  saper
+
+### IoT
+
+@{b}Plik              Co robi             Wymaga@{ub}
+modbus_client.py  odczyt i zapis      TCP/IP, urzadzenie
+                  rejestrów Modbus    lub symulator
+                  TCP
+modbus_server.py  symulator           TCP/IP
+                  urzadzenia Modbus
+                  TCP
+sensor_logger.py  dane z MQTT do      TCP/IP, broker
+                  pliku CSV z
+                  alarmami
+thermostat.py     termostat stref     1.29
+                  ogrzewania (dane
+                  symulowane)
+tasmota.py        gniazdka i          TCP/IP, urzadzenie
+                  przekazniki
+                  Tasmota
+rest_sensor.py    odczyty Amigi jako  TCP/IP
+                  JSON przez HTTP
+host_monitor.py   sprawdza, czy       TCP/IP
+                  urzadzenia w sieci
+                  odpowiadaja
+lora_decoder.py   dekoder danych      1.28 lub 1.29
+                  LoRaWAN (Cayenne
+                  LPP)
+gps_nmea.py       pozycja GPS z       1.28 lub 1.29
+                  pliku lub portu
+                  szeregowego
+
+@endnode
+@node N6 "7. Co jest z MicroPythona, a co z PyAmIDE"
+@{b}7. Co jest z MicroPythona, a co z PyAmIDE@{ub}
+
+
+Nie wszystko, co przyklady importuja, nalezy do
+MicroPythona.
+
+@{b}Modul               Skad                Co robi@{ub}
+time, sys, os, gc,  port MicroPythona   zwykly Python
+socket, struct i
+inne standardowe
+amiga, _amiga       port MicroPythona   dostep do
+                    1.29                bibliotek i
+                                        pamieci Amigi
+amigalite           PyAmIDE             lekki zamiennik
+                                        amiga, laduje sie
+                                        szybciej
+amigaui             PyAmIDE             proste okna, menu
+                                        i zdarzenia
+
+amigaui i amigalite sa napisane w Pythonie, bez asemblera i
+C. Potrzebuja MicroPythona 1.29.
+W paczce sa skompilowane do plików amigaui.mpy i
+amigalite.mpy.
+
+Przyklad, który ich potrzebuje, ma to napisane w naglówku.
+
+Programy uruchamiane z PyAmIDE znajduja te biblioteki same.
+Wlasny program uruchamiany poza
+PyAmIDE potrzebuje obu plików .mpy w swojej szufladzie (w
+szufladzie examples juz sa).
+amigaui wymaga amigalite.
+
+We wlasnym programie import amiga dziala z samym portem
+1.29. import amigalite as amiga
+startuje szybciej, ale wymaga pliku z PyAmIDE; funkcje spoza
+jego listy doladowuje z amiga.
+
+@endnode
+@node N7 "8. Biblioteki"
+@{b}8. Biblioteki@{ub}
+
+
+Menu Pakiety -> Lista bibliotek: wybierz pozycje i nacisnij
+Zainstaluj.
+Inna nazwa pozwala wpisac pakiet spoza listy. Biblioteki
+pochodza z micropython-lib;
+nie wszystkie zostaly sprawdzone na Amidze.
+
+@endnode
+@node N8 "9. Czat AI"
+@{b}9. Czat AI@{ub}
+
+
+1. F7 otwiera czat.
+2. Napisz pytanie i nacisnij F7 ponownie.
+3. F9 wstawia kod z odpowiedzi do programu. Wczesniej
+   pokazuje okno zmian: linie - znikna,
+   linie + dojda. Wstaw zatwierdza, Anuluj porzuca.
+
+AI -> Popraw ostatni blad (albo przycisk [ AI: popraw ] w
+naglówku panelu wyniku) wysyla blad
+ostatniego uruchomienia do czatu.
+
+Domyslny model jest darmowy (OVHcloud, 2 pytania na minute).
+Inny model ustawisz w
+Plik -> Ustawienia. Pytanie razem z kodem trafia na wybrany
+serwer.
+
+Darmowy model bez klucza (serwer .ovh., puste pole klucza)
+przyjmuje do 1000 znaków.
+IDE wysyla wtedy tylko ostatnie pytanie, a kod dolacza, gdy
+ma on do 600 znaków
+(caly plik albo zaznaczony blok). Wczesniejsza rozmowa nie
+jest wysylana. Z kluczem
+ograniczenie nie obowiazuje.
+
+Plik -> Ustawienia -> Kod z AI wybiera miejsce wstawiania:
+pytaj, na poczatku pliku
+albo za blokiem z kursorem.
+
+### Profile modeli i cala aplikacja
+W Ustawieniach pole Profil przechowuje do 8 modeli. Nowy:
+nacisnij +, wpisz adres, nazwe
+i klucz, potem Zapisz. - usuwa wybrany profil.
+
+AI -> Utwórz aplikacje pyta o opis, a po odpowiedzi pokazuje
+liste plików i prosi o katalog
+(sama nazwa trafia do projekty/ obok programu). Istniejacego
+katalogu IDE nie nadpisze.
+AI -> Utwórz pliki z odpowiedzi powtarza zapis z ostatniej
+odpowiedzi.
+
+### Kolory
+Ustawienia -> Kolory: Auto, Systemowe, Ciemne, Jasne. Motywy
+dzialaja od 16 kolorów ekranu,
+pelny efekt od 256.
+
+@endnode
+@node N9 "10. Terminal REPL i wynik programu"
+@{b}10. Terminal REPL i wynik programu@{ub}
+
+
+F10 (lub Widok -> Terminal REPL) otwiera MicroPythona na
+dole okna. Klikniecie w terminal
+daje mu klawiature, klikniecie w tekst wraca do edytora.
+Wysokosc zmienisz, przeciagajac belke "REPL".
+F10 chowa terminal, a Python dziala dalej i pamieta zmienne.
+Po wyjsciu z Pythona (Ctrl-D)
+Enter uruchamia go od nowa. Widok -> Terminal w osobnym
+oknie przenosi go do wlasnego okna.
+
+@endnode
+@node N10 "11. Gdy cos nie dziala"
+@{b}11. Gdy cos nie dziala@{ub}
+
+
+@{b}Objaw               Co zrobic@{ub}
+czat: "https        zainstaluj AmiSSL, sprawdz przypisanie
+wymaga AmiSSL 5/6"  AmiSSL:
+czat dlugo czeka    na golej A1200 HTTPS praktycznie nie
+                    dziala
+"Brak schowka       potrzebne DEVS:clipboard.device i
+systemowego"        przypisanie CLIPS:
+"Brak SYS:Utilitie  dymek otwiera pomoc przez MultiView z
+s/MultiView"        Workbencha
+program z oknem     ustaw MicroPython 1.29
+nie startuje
+
+@endnode
+@node N11 "12. Narzedzia i projekty"
+@{b}12. Narzedzia i projekty@{ub}
+
+
+Menu Program -> Narzedzia. Kazde narzedzie dziala z plikiem
+otwartym w edytorze, a po jego zamknieciu
+wraca IDE. Dzialaja na golej A1200.
+
+@{b}Narzedzie         Co robi@{ub}
+Projekt           New, Open, Docs, Version, Package
+Projektant okien  ukladanie przycisków, napisów, pól i pól
+                  wyboru mysza; Make code zapisuje program
+Edytor grafiki    rysowanie na wlasnym ekranie z wlasna
+                  paleta, klatki animacji, zapis do .py
+Historia pliku    5 ostatnich wersji pliku, porównanie i
+                  przywrócenie
+Pomiar szybkosci  czas funkcji programu; Return zamyka
+                  wynik
+Paczka programu   szuflada gotowa do przekazania innym, z
+                  MicroPythonem i ikona
+
+### Projekt
+
+Wybierz typ (Console, Window, Game, IoT) i nacisnij New.
+Powstaje szuflada:
+
+@{b}Element             Zawartosc@{ub}
+main.py             start programu
+app/                moduly i numer wersji
+tests/              sprawdzenia, uruchamiane F5
+docs/               dokumentacja
+project.ini,        opis i historia zmian
+README.md,
+CHANGELOG.md
+
+Docs tworzy docs/API.md z docstringów. Version pyta o nowy
+numer i opis zmiany.
+Package tworzy paczke. Spakowanie do LhA wymaga C:LhA.
+
+@endnode
+@node N12 "13. Licencja"
+@{b}13. Licencja@{ub}
+
+
+PyAmIDE jest wydawane na licencji MIT, © 2026 Jarek
+Karaszewski. Pelny tekst znajdziesz w pliku LICENSE obok
+programu. Porty MicroPythona i AmiSSL nie wchodza w sklad
+paczki i maja wlasne licencje.
+
+
+@endnode

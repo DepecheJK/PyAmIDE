@@ -1,0 +1,76 @@
+@database "PyAmIDE.guide"
+@$VER: PyAmIDE.guide 1.0
+@node MAIN "MicroPython and the Amiga ports - first steps"
+@{b}MicroPython and the Amiga ports - first steps@{ub}
+
+
+A short guide: from blinking the case LED to reading a
+joystick. Open the examples in
+Program -> Example explorer. They work in both ports,
+MicroPython 1.28 and 1.29, on A500 and A1200.
+
+  @{" Before you start " link N0}
+  @{" Step 1: the POWER LED (nothing to connect) " link N1}
+  @{" Step 2: the joystick (read only) " link N2}
+  @{" When something does not work " link N3}
+@endnode
+@node N0 "Before you start"
+@{b}Before you start@{ub}
+
+
+- Both steps are safe: no soldering and no home-made cables.
+- Plug and unplug cables only with the Amiga and its power
+  supply switched off. This includes a joystick.
+- The program reads and writes hardware registers with
+  peek_b and poke_b (from the amiga module in 1.29,
+  through uctypes in 1.28). A wrong address in poke_b can
+hang the Amiga, so save your files first.
+
+@endnode
+@node N1 "Step 1: the POWER LED (nothing to connect)"
+@{b}Step 1: the POWER LED (nothing to connect)@{ub}
+
+
+File ports_led.py. Press F5: the LED on the case dims and
+brightens 10 times.
+
+- Address 0xBFE001 is port A of the CIA-A chip. Bit 1 drives
+  the LED: 0 = bright, 1 = dim.
+- Always read the whole byte, change only your bit and write
+  it back. The other bits serve the system.
+- The same bit switches the audio filter of the Amiga, so
+  the sound may change for a moment.
+
+Try: change the time.sleep value or send SOS in Morse code.
+
+@endnode
+@node N2 "Step 2: the joystick (read only)"
+@{b}Step 2: the joystick (read only)@{ub}
+
+
+File ports_joystick.py. Put a joystick into port 2 (with the
+Amiga off), run it and move the stick.
+
+@{b}What we read  Address   How@{ub}
+right         0xDFF00C  bit 1
+left          0xDFF00C  bit 9
+down          0xDFF00C  bit 0 XOR bit 1
+up            0xDFF00C  bit 8 XOR bit 9
+Fire          0xBFE001  bit 7, 0 = pressed
+
+Try: count how many times Fire was pressed, or move a
+character around a window.
+
+@endnode
+@node N3 "When something does not work"
+@{b}When something does not work@{ub}
+
+
+@{b}Symptom             Check@{ub}
+the LED does not    on some Amigas and emulators the
+blink               dimming is hardly visible
+the joystick shows  is it in port 2, not in the mouse port
+nothing
+
+
+@endnode

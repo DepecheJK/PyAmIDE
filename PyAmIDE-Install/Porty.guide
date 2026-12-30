@@ -1,0 +1,78 @@
+@database "PyAmIDE.guide"
+@$VER: PyAmIDE.guide 1.0
+@node MAIN "MicroPython i porty Amigi - pierwsze kroki"
+@{b}MicroPython i porty Amigi - pierwsze kroki@{ub}
+
+
+Krótki przewodnik: od mrugania dioda na obudowie do czytania
+joysticka. Przyklady otworzysz w
+Program -> Eksplorator przykladów. Dzialaja w obu portach:
+MicroPython 1.28 i 1.29, na A500 i A1200.
+
+  @{" Zanim zaczniesz " link N0}
+  @{" Krok 1: dioda POWER (nic nie podlaczasz) " link N1}
+  @{" Krok 2: joystick (tylko odczyt) " link N2}
+  @{" Gdy cos nie dziala " link N3}
+@endnode
+@node N0 "Zanim zaczniesz"
+@{b}Zanim zaczniesz@{ub}
+
+
+- Oba kroki sa bezpieczne: nie wymagaja lutowania ani
+  wlasnych kabli.
+- Kable wkladaj i wyjmuj tylko przy wylaczonej Amidze i
+  wylaczonym zasilaczu. Dotyczy to tez joysticka.
+- Program czyta i zapisuje rejestry sprzetu przez peek_b i
+  poke_b (w 1.29 z modulu amiga, w 1.28 przez
+  uctypes). Zly adres w poke_b moze zawiesic Amige, wiec
+najpierw zapisz pliki.
+
+@endnode
+@node N1 "Krok 1: dioda POWER (nic nie podlaczasz)"
+@{b}Krok 1: dioda POWER (nic nie podlaczasz)@{ub}
+
+
+Plik ports_led.py. Nacisnij F5: dioda na obudowie 10 razy
+przygasnie i sie rozjasni.
+
+- Adres 0xBFE001 to port A ukladu CIA-A. Bit 1 steruje
+  dioda: 0 = jasno, 1 = ciemno.
+- Zawsze czytaj caly bajt, zmieniaj tylko swój bit i zapisz
+  z powrotem. Inne bity sluza systemowi.
+- Ten sam bit wlacza w Amidze filtr dzwieku, wiec dzwiek
+  moze sie na chwile zmienic.
+
+Spróbuj: zmien czas time.sleep albo nadaj alfabetem Morse'a
+SOS.
+
+@endnode
+@node N2 "Krok 2: joystick (tylko odczyt)"
+@{b}Krok 2: joystick (tylko odczyt)@{ub}
+
+
+Plik ports_joystick.py. Wlóz joystick do portu 2 (przy
+wylaczonej Amidze), uruchom i ruszaj drazkiem.
+
+@{b}Co czytamy  Adres     Jak@{ub}
+prawo       0xDFF00C  bit 1
+lewo        0xDFF00C  bit 9
+dól         0xDFF00C  bit 0 XOR bit 1
+góra        0xDFF00C  bit 8 XOR bit 9
+Fire        0xBFE001  bit 7, 0 = wcisniety
+
+Spróbuj: policz, ile razy wcisnieto Fire, albo poruszaj
+znakiem po oknie.
+
+@endnode
+@node N3 "Gdy cos nie dziala"
+@{b}Gdy cos nie dziala@{ub}
+
+
+@{b}Objaw               Sprawdz@{ub}
+dioda nie mruga     na niektórych Amigach i emulatorach
+                    przygaszenie jest slabo widoczne
+joystick nic nie    czy jest w porcie 2, nie w porcie
+pokazuje            myszy
+
+
+@endnode

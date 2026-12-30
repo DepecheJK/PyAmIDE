@@ -1,0 +1,223 @@
+.key DEST
+.def DEST "SYS:PyAmIDE"
+; The English source of the installer: tools/geninstall.py makes the five language versions
+; and the Install script that asks for the language.
+FailAt 21
+Stack 20000
+Echo "Instalando PyAmIDE en: <DEST>"
+Echo "Otro cajón: Execute Install Work:PyAmIDE"
+Echo "Ctrl-C interrumpe."
+Assign PYAMSRC: ""
+If NOT EXISTS "<DEST>"
+  MakeDir "<DEST>"
+EndIf
+If NOT EXISTS "<DEST>/lib"
+  MakeDir "<DEST>/lib"
+EndIf
+Copy PYAMSRC:PyAmIDE PYAMSRC:PyAmIDE.info TO "<DEST>" CLONE QUIET
+Copy PYAMSRC:Drawer.info TO "<DEST>.info" QUIET
+Copy PYAMSRC:src/_run.py TO "<DEST>/lib" QUIET
+If NOT EXISTS "<DEST>/lang"
+  MakeDir "<DEST>/lang"
+EndIf
+Copy PYAMSRC:lang/#?.lng TO "<DEST>/lang" CLONE QUIET
+Copy PYAMSRC:lib/#?.mpy TO "<DEST>/lib" QUIET
+If NOT EXISTS "<DEST>/tools"
+  MakeDir "<DEST>/tools"
+EndIf
+Copy PYAMSRC:tools/#? TO "<DEST>/tools" CLONE QUIET
+Copy PYAMSRC:PyAmIDE#?.guide#? TO "<DEST>" CLONE QUIET
+Copy PYAMSRC:Porty#?.guide TO "<DEST>" CLONE QUIET
+Copy PYAMSRC:LICENSE TO "<DEST>" CLONE QUIET
+If NOT EXISTS "<DEST>/examples"
+  MakeDir "<DEST>/examples"
+EndIf
+Copy PYAMSRC:examples/#? TO "<DEST>/examples" CLONE QUIET
+
+If EXISTS PYAMSRC:src/micropython129
+  Echo "Copiando MicroPython 1.29 del paquete..."
+  Copy PYAMSRC:src/micropython129 TO "<DEST>/lib" CLONE QUIET
+EndIf
+If EXISTS PYAMSRC:src/micropython128
+  Echo "Copiando MicroPython 1.28 del paquete..."
+  Copy PYAMSRC:src/micropython128 TO "<DEST>/lib" CLONE QUIET
+EndIf
+
+; --- download what is missing ---
+If EXISTS "<DEST>/lib/micropython128"
+  If EXISTS "<DEST>/lib/micropython129"
+    Version amisslmaster.library 6 >NIL:
+    If NOT WARN
+      Skip koniec
+    EndIf
+  EndIf
+EndIf
+Version bsdsocket.library >NIL:
+If WARN
+  Echo "*NSin red (bsdsocket.library inactiva): no se descarga nada."
+  Echo "Arranca la pila TCP/IP y ejecuta Install otra vez, o añade"
+  Echo "los archivos a mano como se indica abajo."
+  Skip koniec
+EndIf
+Echo "*NFalta MicroPython o AmiSSL 6."
+Echo "Descargando de Aminet y GitHub (hasta 6 MB, se necesitan"
+Echo "unos 30 MB libres en <DEST>). Ctrl-C interrumpe."
+
+MakeDir "<DEST>/pyam_tmp"
+If EXISTS C:LhA
+  Copy C:LhA TO "<DEST>/pyam_tmp/lha" QUIET
+EndIf
+CD "<DEST>/pyam_tmp"
+If NOT EXISTS lha
+  Echo "Descargando LhA..."
+  PYAMSRC:PyAmIDE GET aminet.net /util/arc/lha.run lha.run es
+  If NOT EXISTS lha.run
+    Echo "No se pudo descargar LhA."
+    Skip sprzatanie
+  EndIf
+  lha.run >NIL:
+  Copy lha_68020 TO lha QUIET
+EndIf
+
+Echo "Descargando MicroPython 1.28..."
+PYAMSRC:PyAmIDE GET aminet.net /dev/lang/micropython.lha mp128.lha es
+If NOT EXISTS mp128.lha
+  Echo "No se pudo descargar MicroPython 1.28."
+  Skip sprzatanie
+EndIf
+lha >NIL: x mp128.lha ""
+If NOT EXISTS "<DEST>/lib/micropython128"
+  Copy micropython/micropython TO "<DEST>/lib/micropython128" CLONE QUIET
+EndIf
+Stack 40000
+
+Version amisslmaster.library 6 >NIL:
+If WARN
+  If EXISTS C:Installer
+    Echo "Descargando AmiSSL 6 (4 MB, unos minutos)..."
+    micropython/micropython -m 1024 micropython/samples/wget.py http://aminet.net/util/libs/AmiSSL-v6-OS3.lha -O amissl.lha
+    If EXISTS amissl.lha
+      lha >NIL: x amissl.lha ""
+      Echo "Arranca el instalador de AmiSSL: pulsa Proceed With Install."
+      CD AmiSSL
+      C:Installer SCRIPT Install-AmiSSL APPNAME AmiSSL
+      CD "<DEST>/pyam_tmp"
+      ; the AmiSSL assigns work only after a reboot: add them for this session
+      Assign >NIL: AmiSSL: EXISTS
+      If WARN
+        If EXISTS SYS:AmiSSL/Libs
+          Assign AmiSSL: SYS:AmiSSL
+          Assign LIBS: AmiSSL:Libs ADD
+        EndIf
+      EndIf
+    EndIf
+  Else
+    Echo "AmiSSL necesita C:Installer (disco Install de AmigaOS) -"
+    Echo "omitido."
+  EndIf
+EndIf
+
+If NOT EXISTS "<DEST>/lib/micropython129"
+  ; without the AmiSSL: assign (certificates) the port would ask for a volume
+  Assign >NIL: AmiSSL: EXISTS
+  If NOT WARN
+    Echo "Descargando MicroPython 1.29 de GitHub (1 MB)..."
+    Set pyu https://github.com/sidick/micropython/releases/download
+    micropython/micropython -m 1024 micropython/samples/wget.py $pyu/v1.29.0-amiga/micropython-amiga-v1.29.0-amiga-0cf27cb8b.lha -O mp129.lha
+    If EXISTS mp129.lha
+      MakeDir mp129
+      lha >NIL: x mp129.lha mp129/
+      ; the archive has "./name" paths - AmigaDOS creates a drawer called "."
+      If EXISTS "mp129/./micropython.standard"
+        Copy "mp129/./micropython.standard" TO "<DEST>/lib/micropython129" CLONE QUIET
+      Else
+        Copy "mp129/micropython.standard" TO "<DEST>/lib/micropython129" CLONE QUIET
+      EndIf
+    EndIf
+  EndIf
+EndIf
+
+Lab sprzatanie
+CD PYAMSRC:
+Delete "<DEST>/pyam_tmp" ALL QUIET FORCE >NIL:
+Lab koniec
+; the IDE starts in the language chosen here
+If NOT EXISTS "<DEST>/pyamide.prefs"
+  Echo >"<DEST>/pyamide.prefs" "jezyk=$pylang"
+EndIf
+
+If NOT EXISTS "<DEST>/lib/micropython128"
+  Echo "*NFALTA: MicroPython 1.28 - sin él (o 1.29) los programas no"
+  Echo "funcionan."
+  Echo "1. En cualquier ordenador descarga"
+  Echo "http://aminet.net/dev/lang/micropython.lha"
+  Echo "2. Descomprímelo y lleva el archivo micropython/micropython"
+  Echo "al Amiga (disquete, tarjeta CF, red...)."
+  Echo "3. Cópialo como <DEST>/lib/micropython128"
+EndIf
+If NOT EXISTS "<DEST>/lib/micropython129"
+  Echo "*NOPCIONAL: falta MicroPython 1.29 (ventanas, gráficos,"
+  Echo "asyncio)."
+  Echo "1. Descarga el .lha de"
+  Echo "   github.com/sidick/micropython/releases/tag/v1.29.0-amiga"
+  Echo "2. Descomprime y toma micropython.standard"
+  Echo "3. Cópialo como <DEST>/lib/micropython129"
+EndIf
+
+; --- check the system components ---
+Echo "*NComprobando bibliotecas y componentes..."
+
+Version asl.library >NIL:
+If WARN
+  Echo "FALTA: asl.library (LIBS: de Workbench) - selector de"
+  Echo "archivos."
+EndIf
+Version gadtools.library >NIL:
+If WARN
+  Echo "FALTA: gadtools.library (AmigaOS 3.x) - el IDE no arranca."
+EndIf
+Version diskfont.library >NIL:
+If WARN
+  Echo "FALTA: diskfont.library (LIBS: de Workbench) - sin la letra"
+  Echo "courier."
+EndIf
+If NOT EXISTS DEVS:clipboard.device
+  Echo "FALTA: DEVS:clipboard.device (Workbench) - copiar y pegar."
+EndIf
+If NOT EXISTS FONTS:courier/11
+  Echo "FALTA: letra courier 11 (disco Fonts)."
+EndIf
+If NOT EXISTS SYS:Utilities/MultiView
+  Echo "FALTA: SYS:Utilities/MultiView (Workbench) - manual."
+EndIf
+
+Version bsdsocket.library >NIL:
+If WARN
+  Assign >NIL: AmiTCP: EXISTS
+  If WARN
+    Echo "FALTA: TCP/IP (bsdsocket.library) - necesario para el chat"
+    Echo "de IA y la red."
+    Echo "AmiTCP 3.0b2 gratuito: descarga comm/net/AmiTCP-bin-30b2.lha"
+    Echo "de Aminet, descomprime (C:LhA) y ejecuta Install_AmiTCP."
+    Echo "Necesitas un controlador SANA-II de la tarjeta de red (o un"
+    Echo "módem) y las direcciones de la red."
+  Else
+    Echo "AmiTCP está instalado pero parado - arráncalo."
+  EndIf
+EndIf
+
+Version amisslmaster.library 6 >NIL:
+If WARN
+  Echo "FALTA: AmiSSL 6 - https (chat de IA, MicroPython 1.28)."
+  Echo "Descarga util/libs/AmiSSL-v6-OS3.lha de Aminet, descomprime"
+  Echo "y ejecuta Install-AmiSSL."
+EndIf
+
+Assign PYAMSRC: REMOVE
+Assign >NIL: AmiSSL: EXISTS
+If NOT WARN
+  Echo "Si AmiSSL se acaba de instalar, reinicia antes de usar"
+  Echo "https."
+EndIf
+Echo "Listo. Ejecuta <DEST>/PyAmIDE"
+Ask "Pulsa RETURN"
