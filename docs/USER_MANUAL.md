@@ -1,5 +1,7 @@
 # PyAmIDE 1.0.0 — instrukcja użytkownika
 
+**Autor:** Jarek Karaszewski · <jaroslaw.karaszewski@gmail.com>
+
 Ta instrukcja jest też w formacie AmigaGuide: `PyAmIDE.guide`. Program otwiera ją w języku wybranym
 w ustawieniach (polski, angielski, niemiecki, francuski, hiszpański).
 
@@ -352,3 +354,7 @@ Wybierz typ (Console, Window, Game, IoT) i naciśnij **New**. Powstaje szuflada:
 ## 13. Licencja
 
 PyAmIDE jest wydawane na licencji MIT, © 2026 Jarek Karaszewski. Pełny tekst znajdziesz w pliku `LICENSE` obok programu. Porty MicroPythona i AmiSSL nie wchodzą w skład paczki i mają własne licencje.
+
+## Autor
+
+PyAmIDE napisał Jarek Karaszewski. Masz pomysł albo widzisz błąd? Napisz do mnie, każda uwaga pomaga ulepszać PyAmIDE: <jaroslaw.karaszewski@gmail.com>

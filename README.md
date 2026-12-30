@@ -6,6 +6,8 @@ a package installer and an optional AI chat. Menus and manual in English, German
 
 This repository holds the ready-to-use release. The source code of the IDE is not included.
 
+**Author:** Jarek Karaszewski · <jaroslaw.karaszewski@gmail.com>
+
 ## Contents
 
 | Path | What it is |
@@ -65,3 +67,9 @@ MicroPython 1.29 by Simon Dick (windows, graphics, asyncio):
 Ideas and bug reports are welcome: open an issue.
 
 PyAmIDE is released under the MIT licence, see [LICENSE](LICENSE).
+
+## Author and feedback
+
+PyAmIDE is written by Jarek Karaszewski. Got an idea or found a bug? Please write to me, every note helps to make PyAmIDE better: <jaroslaw.karaszewski@gmail.com>
+
+PyAmIDE is released under the MIT licence, © 2026 Jarek Karaszewski.

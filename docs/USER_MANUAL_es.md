@@ -1,5 +1,7 @@
 # PyAmIDE 1.0.0 — manual de usuario
 
+**Autor:** Jarek Karaszewski · <jaroslaw.karaszewski@gmail.com>
+
 Este manual también existe en formato AmigaGuide. El programa lo abre en el idioma elegido en los ajustes
 (polaco, inglés, alemán, francés, español).
 
@@ -360,3 +362,7 @@ del cambio. **Package** crea un paquete. Para comprimir en LhA hace falta `C:LhA
 ## 13. Licencia
 
 PyAmIDE se publica con la licencia MIT, © 2026 Jarek Karaszewski. El texto completo está en el archivo `LICENSE`, junto al programa. Las versiones de MicroPython y AmiSSL no forman parte del paquete y tienen sus propias licencias.
+
+## Autor
+
+PyAmIDE es obra de Jarek Karaszewski. ¿Una idea o un fallo? Escríbeme, cada aviso ayuda a mejorar PyAmIDE: <jaroslaw.karaszewski@gmail.com>
